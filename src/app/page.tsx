@@ -2,33 +2,46 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="flex-1 flex flex-col items-center justify-center px-6 py-24">
+    <main className="flex-1 flex flex-col items-center justify-center px-6 py-32 sm:py-40 relative overflow-hidden">
+      {/* Background glow effect */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-accent/[0.07] blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[200px] rounded-full bg-accent/[0.12] blur-[80px] pointer-events-none" />
+
       {/* Hero */}
-      <div className="flex flex-col items-center max-w-2xl text-center">
-        <span className="inline-block rounded-full border border-border-default bg-bg-surface px-4 py-1.5 text-xs font-medium tracking-wide text-text-secondary uppercase mb-8">
+      <div className="relative flex flex-col items-center max-w-3xl text-center">
+        <span className="inline-block rounded-full border border-border-subtle bg-bg-surface/80 backdrop-blur-sm px-4 py-1.5 text-xs font-medium tracking-widest text-text-muted uppercase mb-10">
           System Design Playground
         </span>
 
-        <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-text-primary">
-          Scale Architect
+        <h1 className="text-5xl sm:text-7xl font-bold tracking-tight text-white leading-[1.1]">
+          Scale
+          <span className="bg-gradient-to-r from-accent to-purple-400 bg-clip-text text-transparent">
+            {" "}Architect
+          </span>
         </h1>
 
-        <p className="mt-5 text-lg leading-relaxed text-text-secondary max-w-xl">
+        <p className="mt-6 text-lg sm:text-xl leading-relaxed text-text-secondary max-w-xl">
           Describe your idea. Design the architecture. Then scale it from 100
           users to 1&nbsp;million&nbsp;&mdash; one level at a time.
         </p>
 
         {/* CTAs */}
-        <div className="mt-10 flex gap-4">
+        <div className="mt-12 flex flex-wrap justify-center gap-4">
           <Link
             href="/projects/new"
-            className="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-accent/20 hover:bg-accent-hover transition-colors"
+            className="rounded-xl bg-accent px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-accent/25 hover:bg-accent-hover hover:shadow-accent/35 transition-all duration-200"
           >
             Start a Project
           </Link>
           <Link
+            href="/templates"
+            className="rounded-xl border border-border-default bg-bg-surface px-7 py-3.5 text-sm font-semibold text-text-primary hover:bg-bg-hover hover:border-accent/30 transition-all duration-200"
+          >
+            Browse Templates
+          </Link>
+          <Link
             href="/projects"
-            className="rounded-lg border border-border-default bg-bg-surface px-6 py-3 text-sm font-semibold text-text-primary hover:bg-bg-hover transition-colors"
+            className="rounded-xl border border-border-default bg-bg-surface px-7 py-3.5 text-sm font-semibold text-text-primary hover:bg-bg-hover hover:border-accent/30 transition-all duration-200"
           >
             My Projects
           </Link>
@@ -36,7 +49,7 @@ export default function Home() {
       </div>
 
       {/* 3-step flow */}
-      <div className="mt-24 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl w-full">
+      <div className="relative mt-32 grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl w-full">
         {[
           {
             step: "01",
@@ -56,13 +69,13 @@ export default function Home() {
         ].map((item) => (
           <div
             key={item.step}
-            className="rounded-xl border border-border-default bg-bg-surface p-6 text-center hover:border-accent/40 transition-colors"
+            className="group rounded-xl border border-border-default bg-bg-elevated/60 backdrop-blur-sm p-6 text-center hover:border-accent/40 hover:bg-bg-elevated transition-all duration-200 shadow-sm shadow-black/10"
           >
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-muted text-accent text-sm font-bold mb-4">
+            <div className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-accent-muted text-accent text-sm font-bold mb-5 group-hover:bg-accent/20 transition-colors duration-200">
               {item.step}
             </div>
-            <h3 className="font-semibold text-text-primary">{item.title}</h3>
-            <p className="text-sm text-text-secondary mt-2 leading-relaxed">
+            <h3 className="font-semibold text-white text-base">{item.title}</h3>
+            <p className="text-sm text-text-secondary mt-2.5 leading-relaxed">
               {item.desc}
             </p>
           </div>

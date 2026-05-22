@@ -7,34 +7,38 @@ interface ScaleLevelBarProps {
   currentLevel: number;
   onLevelChange: (level: number) => void;
   projectTitle: string;
+  onSimulate: () => void;
+  isSimulating: boolean;
 }
 
 export default function ScaleLevelBar({
   currentLevel,
   onLevelChange,
   projectTitle,
+  onSimulate,
+  isSimulating,
 }: ScaleLevelBarProps) {
   return (
-    <header className="bg-bg-base border-b border-border-default px-4 py-2.5 flex items-center gap-4">
+    <header className="bg-bg-surface border-b border-border-default px-5 py-3 flex items-center gap-5">
       {/* Back button */}
       <Link
         href="/projects"
-        className="flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary transition-colors shrink-0"
+        className="flex items-center gap-1.5 text-sm text-text-secondary hover:text-text-primary transition-colors shrink-0"
       >
         <span className="text-base leading-none">&larr;</span>
         <span>Back</span>
       </Link>
 
       {/* Divider */}
-      <div className="w-px h-5 bg-border-default shrink-0" />
+      <div className="w-px h-6 bg-border-default shrink-0" />
 
       {/* Project title */}
-      <h1 className="text-sm font-semibold text-text-primary truncate max-w-[180px]">
+      <h1 className="text-sm font-semibold text-text-primary truncate max-w-[200px]">
         {projectTitle}
       </h1>
 
       {/* Divider */}
-      <div className="w-px h-5 bg-border-default shrink-0" />
+      <div className="w-px h-6 bg-border-default shrink-0" />
 
       {/* Level selector */}
       <nav className="flex items-center gap-0 flex-1 justify-center">
@@ -47,8 +51,8 @@ export default function ScaleLevelBar({
               {/* Connector line */}
               {idx > 0 && (
                 <div
-                  className={`w-8 h-0.5 ${
-                    isPast || isActive ? "bg-accent" : "bg-border-default"
+                  className={`w-10 h-0.5 ${
+                    isPast || isActive ? "bg-[#8B5CF6]" : "bg-border-default"
                   } transition-colors`}
                 />
               )}
@@ -58,11 +62,11 @@ export default function ScaleLevelBar({
                 onClick={() => onLevelChange(level.ordinal)}
                 title={`${level.name} (${level.userCountLabel})`}
                 className={`
-                  relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg
+                  relative flex flex-col items-center gap-1 px-4 py-2 rounded-xl
                   transition-all duration-150 cursor-pointer
                   ${
                     isActive
-                      ? "bg-accent/15 ring-1 ring-accent"
+                      ? "bg-[#8B5CF6]/15 ring-1 ring-[#8B5CF6]"
                       : "hover:bg-bg-hover"
                   }
                 `}
@@ -70,14 +74,14 @@ export default function ScaleLevelBar({
                 {/* Ordinal badge */}
                 <div
                   className={`
-                    w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
+                    w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold
                     transition-colors
                     ${
                       isActive
-                        ? "bg-accent text-white"
+                        ? "bg-[#8B5CF6] text-white"
                         : isPast
-                          ? "bg-accent/30 text-accent"
-                          : "bg-bg-surface text-text-muted border border-border-default"
+                          ? "bg-[#8B5CF6]/30 text-[#8B5CF6]"
+                          : "bg-bg-elevated text-text-muted border border-border-default"
                     }
                   `}
                 >
@@ -88,7 +92,7 @@ export default function ScaleLevelBar({
                 <span
                   className={`text-[10px] leading-tight whitespace-nowrap ${
                     isActive
-                      ? "text-accent font-semibold"
+                      ? "text-[#8B5CF6] font-semibold"
                       : "text-text-muted"
                   }`}
                 >
@@ -104,6 +108,50 @@ export default function ScaleLevelBar({
           );
         })}
       </nav>
+
+      {/* Simulate button */}
+      <button
+        onClick={onSimulate}
+        disabled={isSimulating}
+        className={`
+          shrink-0 px-5 py-2 rounded-xl text-sm font-semibold
+          transition-all duration-150
+          ${
+            isSimulating
+              ? "bg-[#8B5CF6]/30 text-[#8B5CF6]/60 cursor-not-allowed"
+              : "bg-[#8B5CF6] text-white hover:bg-[#7C3AED] cursor-pointer"
+          }
+          flex items-center gap-2
+        `}
+      >
+        {isSimulating ? (
+          <>
+            <svg
+              className="animate-spin h-4 w-4"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+              />
+              <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              />
+            </svg>
+            Simulating...
+          </>
+        ) : (
+          <>&#9654; Simulate</>
+        )}
+      </button>
     </header>
   );
 }

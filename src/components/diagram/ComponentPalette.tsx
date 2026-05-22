@@ -47,8 +47,8 @@ export default function ComponentPalette() {
   return (
     <aside className="w-64 bg-bg-base border-r border-border-default flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="px-3 pt-3 pb-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-2">
+      <div className="px-4 pt-4 pb-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">
           Components
         </h2>
         <input
@@ -56,43 +56,43 @@ export default function ComponentPalette() {
           placeholder="Search components..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full px-2.5 py-1.5 text-sm rounded-md bg-bg-surface border border-border-default
+          className="w-full px-3 py-2 text-sm rounded-lg bg-bg-surface border border-border-default
                      text-text-primary placeholder:text-text-muted
-                     focus:outline-none focus:ring-1 focus:ring-accent"
+                     focus:outline-none focus:ring-1 focus:ring-[#8B5CF6] focus:border-[#8B5CF6]/50"
         />
       </div>
 
       {/* Category sections */}
-      <div className="flex-1 overflow-y-auto px-1.5 pb-3">
+      <div className="flex-1 overflow-y-auto px-2 pb-4">
         {CATALOG_CATEGORIES.map(({ key, label }) => {
           const items = filtered.filter((c) => c.category === key);
           if (items.length === 0) return null;
           const isCollapsed = collapsed[key];
 
           return (
-            <div key={key} className="mt-1">
+            <div key={key} className="mt-2">
               {/* Category header */}
               <button
                 onClick={() => toggleCategory(key)}
-                className="flex items-center gap-1.5 w-full px-2 py-1.5 text-xs font-semibold uppercase tracking-wider
-                           text-text-secondary hover:text-text-primary transition-colors rounded"
+                className="flex items-center gap-2 w-full px-3 py-2 text-xs font-semibold uppercase tracking-wider
+                           text-text-secondary hover:text-text-primary transition-colors rounded-lg"
               >
                 <span
                   className={`inline-block transition-transform duration-150 text-[10px] ${
                     isCollapsed ? "" : "rotate-90"
                   }`}
                 >
-                  ▶
+                  &#9654;
                 </span>
                 {label}
-                <span className="ml-auto text-text-muted font-normal normal-case">
+                <span className="ml-auto text-text-muted font-normal normal-case text-[11px]">
                   {items.length}
                 </span>
               </button>
 
               {/* Items */}
               {!isCollapsed && (
-                <div className="space-y-0.5 mt-0.5">
+                <div className="space-y-0.5 mt-1">
                   {items.map((item) => {
                     const color = TYPE_COLORS[item.type] ?? "#4f8ff7";
                     const letter = item.type[0].toUpperCase();
@@ -102,12 +102,12 @@ export default function ComponentPalette() {
                         key={item.type}
                         draggable
                         onDragStart={(e) => onDragStart(e, item.type)}
-                        className="flex items-start gap-2.5 px-2 py-2 rounded-md cursor-grab
+                        className="flex items-start gap-3 px-3 py-2.5 rounded-lg cursor-grab
                                    hover:bg-bg-hover active:cursor-grabbing transition-colors group"
                       >
                         {/* Icon */}
                         <div
-                          className="w-7 h-7 rounded flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5"
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5"
                           style={{ backgroundColor: color }}
                         >
                           {letter}
@@ -117,7 +117,7 @@ export default function ComponentPalette() {
                           <div className="text-sm font-medium text-text-primary truncate">
                             {item.name}
                           </div>
-                          <div className="text-[11px] leading-snug text-text-muted line-clamp-2">
+                          <div className="text-[11px] leading-snug text-text-muted line-clamp-2 mt-0.5">
                             {item.description}
                           </div>
                         </div>
@@ -131,7 +131,7 @@ export default function ComponentPalette() {
         })}
 
         {filtered.length === 0 && (
-          <p className="text-sm text-text-muted text-center mt-8">
+          <p className="text-sm text-text-muted text-center mt-10 px-4">
             No components match &ldquo;{search}&rdquo;
           </p>
         )}

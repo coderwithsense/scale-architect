@@ -1,25 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  /* Background layers */
-  --bg-base: #0f1117;
-  --bg-surface: #161922;
-  --bg-elevated: #1c2030;
-  --bg-hover: #242838;
+  /* Background layers — Railway deep purple-black */
+  --bg-base: #13111C;
+  --bg-surface: #1C1A27;
+  --bg-elevated: #252336;
+  --bg-hover: #2E2B3F;
 
   /* Borders */
-  --border-default: #2a2e3e;
-  --border-subtle: #1f2333;
+  --border-default: #2E2B3F;
+  --border-subtle: #252336;
 
   /* Text */
-  --text-primary: #e4e5eb;
-  --text-secondary: #8b8fa3;
-  --text-muted: #5c6178;
+  --text-primary: #FFFFFF;
+  --text-secondary: #A09CB0;
+  --text-muted: #6B6880;
 
-  /* Accent — cool blue */
-  --accent: #4f8ff7;
-  --accent-hover: #6ba1ff;
-  --accent-muted: rgba(79, 143, 247, 0.12);
+  /* Accent — purple/violet */
+  --accent: #8B5CF6;
+  --accent-hover: #7C3AED;
+  --accent-muted: rgba(139, 92, 246, 0.15);
+
+  /* Success */
+  --success: #22C55E;
 
   /* Foreground/background aliases for Tailwind */
   --background: var(--bg-base);
@@ -46,6 +49,8 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-muted: var(--accent-muted);
 
+  --color-success: var(--success);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -58,8 +63,8 @@ body {
 
 /* Smooth scrollbar for the dark theme */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -68,9 +73,42 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: var(--border-default);
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-default) var(--bg-base);
+}
+
+/* ─── Component node simulation animations ──────────────────────────────────── */
+
+@keyframes sa-pulse-blue {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(139, 92, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.6), 0 0 40px rgba(139, 92, 246, 0.2);
+  }
+}
+
+@keyframes sa-shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+  20%, 40%, 60%, 80% { transform: translateX(2px); }
+}
+
+.sa-pulse-blue {
+  animation: sa-pulse-blue 2s ease-in-out infinite;
+  outline: 2px solid rgba(139, 92, 246, 0.5);
+  outline-offset: -2px;
+}
+
+.sa-shake {
+  animation: sa-shake 0.5s ease-in-out;
 }

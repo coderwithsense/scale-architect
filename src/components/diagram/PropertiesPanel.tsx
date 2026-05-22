@@ -44,12 +44,12 @@ export default function PropertiesPanel({
   if (!component) {
     return (
       <aside className="w-80 bg-bg-base border-l border-border-default flex items-center justify-center h-full">
-        <div className="text-center px-6">
-          <div className="w-12 h-12 rounded-full bg-bg-surface border border-border-default flex items-center justify-center mx-auto mb-3">
-            <span className="text-text-muted text-lg">?</span>
+        <div className="text-center px-8">
+          <div className="w-14 h-14 rounded-xl bg-bg-surface border border-border-default flex items-center justify-center mx-auto mb-4">
+            <span className="text-text-muted text-xl">?</span>
           </div>
-          <p className="text-sm text-text-secondary">Select a component</p>
-          <p className="text-xs text-text-muted mt-1">
+          <p className="text-sm font-medium text-text-secondary">Select a component</p>
+          <p className="text-xs text-text-muted mt-2 leading-relaxed">
             Click a node on the canvas to view and edit its properties.
           </p>
         </div>
@@ -70,47 +70,47 @@ export default function PropertiesPanel({
   return (
     <aside className="w-80 bg-bg-base border-l border-border-default flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-border-subtle">
+      <div className="px-5 pt-5 pb-4 border-b border-border-subtle">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
           Properties
         </h2>
-        <p className="text-sm text-text-secondary mt-0.5 truncate">
+        <p className="text-sm font-medium text-text-secondary mt-1 truncate">
           {catalog?.name ?? component.type}
         </p>
       </div>
 
       {/* Form */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+      <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
         {/* Label */}
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">
+          <label className="block text-xs font-medium text-text-secondary mb-1.5">
             Label
           </label>
           <input
             type="text"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="w-full px-2.5 py-1.5 text-sm rounded-md bg-bg-surface border border-border-default
-                       text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+            className="w-full px-3 py-2 text-sm rounded-lg bg-bg-surface border border-border-default
+                       text-text-primary focus:outline-none focus:ring-1 focus:ring-[#8B5CF6] focus:border-[#8B5CF6]/50"
           />
         </div>
 
         {/* Type info (read-only) */}
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">
+          <label className="block text-xs font-medium text-text-secondary mb-1.5">
             Type
           </label>
           <p className="text-sm text-text-muted">
             {component.type.replace(/_/g, " ")}
           </p>
           {catalog && (
-            <p className="text-xs text-text-muted mt-1">{catalog.description}</p>
+            <p className="text-xs text-text-muted mt-1.5 leading-relaxed">{catalog.description}</p>
           )}
         </div>
 
         {/* Instances */}
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">
+          <label className="block text-xs font-medium text-text-secondary mb-1.5">
             Instances
           </label>
           <input
@@ -118,14 +118,14 @@ export default function PropertiesPanel({
             min={1}
             value={instances}
             onChange={(e) => setInstances(Math.max(1, Number(e.target.value)))}
-            className="w-full px-2.5 py-1.5 text-sm rounded-md bg-bg-surface border border-border-default
-                       text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+            className="w-full px-3 py-2 text-sm rounded-lg bg-bg-surface border border-border-default
+                       text-text-primary focus:outline-none focus:ring-1 focus:ring-[#8B5CF6] focus:border-[#8B5CF6]/50"
           />
         </div>
 
         {/* Provider */}
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">
+          <label className="block text-xs font-medium text-text-secondary mb-1.5">
             Provider
           </label>
           <input
@@ -133,15 +133,15 @@ export default function PropertiesPanel({
             placeholder="e.g. AWS, GCP, Vercel..."
             value={provider}
             onChange={(e) => setProvider(e.target.value)}
-            className="w-full px-2.5 py-1.5 text-sm rounded-md bg-bg-surface border border-border-default
+            className="w-full px-3 py-2 text-sm rounded-lg bg-bg-surface border border-border-default
                        text-text-primary placeholder:text-text-muted
-                       focus:outline-none focus:ring-1 focus:ring-accent"
+                       focus:outline-none focus:ring-1 focus:ring-[#8B5CF6] focus:border-[#8B5CF6]/50"
           />
         </div>
 
         {/* Notes */}
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">
+          <label className="block text-xs font-medium text-text-secondary mb-1.5">
             Notes
           </label>
           <textarea
@@ -149,25 +149,25 @@ export default function PropertiesPanel({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Design notes..."
-            className="w-full px-2.5 py-1.5 text-sm rounded-md bg-bg-surface border border-border-default
+            className="w-full px-3 py-2 text-sm rounded-lg bg-bg-surface border border-border-default
                        text-text-primary placeholder:text-text-muted resize-none
-                       focus:outline-none focus:ring-1 focus:ring-accent"
+                       focus:outline-none focus:ring-1 focus:ring-[#8B5CF6] focus:border-[#8B5CF6]/50"
           />
         </div>
 
         {/* Scale hints */}
         {Object.keys(scaleNotes).length > 0 && (
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1.5">
+            <label className="block text-xs font-medium text-text-secondary mb-2">
               Scale Hints
             </label>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {Object.entries(scaleNotes).map(([users, note]) => (
                 <div
                   key={users}
-                  className="flex gap-2 text-xs rounded-md bg-bg-surface border border-border-subtle px-2.5 py-2"
+                  className="flex gap-2.5 text-xs rounded-lg bg-bg-surface border border-border-subtle px-3 py-2.5"
                 >
-                  <span className="text-accent font-mono shrink-0 font-medium">
+                  <span className="text-[#8B5CF6] font-mono shrink-0 font-medium">
                     {Number(users).toLocaleString()}
                   </span>
                   <span className="text-text-secondary">{note}</span>
@@ -179,20 +179,20 @@ export default function PropertiesPanel({
       </div>
 
       {/* Actions */}
-      <div className="px-4 py-3 border-t border-border-subtle space-y-2">
+      <div className="px-5 py-4 border-t border-border-subtle space-y-3">
         <button
           onClick={handleSave}
-          className="w-full py-2 text-sm font-medium rounded-md
-                     bg-accent text-white hover:bg-accent-hover
+          className="w-full py-2.5 text-sm font-semibold rounded-lg
+                     bg-[#8B5CF6] text-white hover:bg-[#7C3AED]
                      transition-colors cursor-pointer"
         >
           Save Changes
         </button>
         <button
           onClick={() => onDelete(component.id)}
-          className="w-full py-2 text-sm font-medium rounded-md
-                     bg-red-500/10 text-red-400 border border-red-500/20
-                     hover:bg-red-500/20 transition-colors cursor-pointer"
+          className="w-full py-2 text-sm font-medium
+                     text-text-muted hover:text-red-400
+                     transition-colors cursor-pointer"
         >
           Delete Component
         </button>
