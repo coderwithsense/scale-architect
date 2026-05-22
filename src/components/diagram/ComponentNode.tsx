@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import { memo } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { CATALOG_BY_TYPE } from "@/data/catalog";
 import type { HandleDef } from "@/data/types";
@@ -70,7 +70,6 @@ function simStatusRing(status: SimulationStatus | undefined): string {
   }
 }
 
-/** Small status dot color */
 function simStatusDot(status: SimulationStatus | undefined): string | null {
   switch (status) {
     case "active":
@@ -96,7 +95,30 @@ export interface ComponentNodeData {
   [key: string]: unknown;
 }
 
-// ─── Smart handles ───────────────────────────────────────────────────────────
+// ─── Tiered sizing ──────────────────────────────────────────────────────────
+
+const CORE_TYPES = new Set([
+  "api_server",
+  "api_gateway",
+  "load_balancer",
+  "database",
+  "nosql_database",
+]);
+
+const DB_TYPES = new Set([
+  "database",
+  "nosql_database",
+  "read_replica",
+  "analytics_db",
+]);
+
+function tierClasses(type: string): string {
+  if (type === "client") return "min-w-[200px] py-5 px-5";
+  if (CORE_TYPES.has(type)) return "min-w-[180px] py-4 px-5";
+  return "min-w-[160px] py-3.5 px-4";
+}
+
+// ─── Handles ────────────────────────────────────────────────────────────────
 
 function SmartHandles({ handles }: { handles: HandleDef[] }) {
   return (
@@ -107,14 +129,12 @@ function SmartHandles({ handles }: { handles: HandleDef[] }) {
           id={h.id}
           type={h.type}
           position={POSITION_MAP[h.position] ?? Position.Top}
-          className={`!w-3 !h-3 !rounded-full !bg-[#8B5CF6] !border-[#1C1A27] !border-2 ${HANDLE_OFFSET_CLASS[h.position] ?? ""}`}
+          className={`!w-2.5 !h-2.5 !rounded-full !bg-[#8B5CF6] !border-[#1C1A27] !border-2 ${HANDLE_OFFSET_CLASS[h.position] ?? ""}`}
         />
       ))}
     </>
   );
 }
-
-// ─── Fallback handles (when catalog entry missing) ───────────────────────────
 
 function FallbackHandles() {
   return (
@@ -122,152 +142,15 @@ function FallbackHandles() {
       <Handle
         type="target"
         position={Position.Top}
-        className="!w-3 !h-3 !rounded-full !bg-[#8B5CF6] !border-[#1C1A27] !border-2 !-top-1.5"
+        className="!w-2.5 !h-2.5 !rounded-full !bg-[#8B5CF6] !border-[#1C1A27] !border-2 !-top-1.5"
       />
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!w-3 !h-3 !rounded-full !bg-[#8B5CF6] !border-[#1C1A27] !border-2 !-bottom-1.5"
+        className="!w-2.5 !h-2.5 !rounded-full !bg-[#8B5CF6] !border-[#1C1A27] !border-2 !-bottom-1.5"
       />
     </>
   );
-}
-
-// ─── Inner content (icon + label + status) ──────────────────────────────────
-
-function NodeContent({ color, letter, label, type, status }: {
-  color: string;
-  letter: string;
-  label: string;
-  type: string;
-  status?: SimulationStatus;
-}) {
-  const dotColor = simStatusDot(status);
-
-  return (
-    <div className="flex items-center gap-3">
-      <div
-        className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold text-white shrink-0"
-        style={{ backgroundColor: color }}
-      >
-        {letter}
-      </div>
-      <div className="min-w-0">
-        <div className="text-[14px] font-semibold text-text-primary truncate leading-tight">
-          {label}
-        </div>
-        <div className="text-[11px] text-text-muted truncate mt-0.5">
-          {type.replace(/_/g, " ")}
-        </div>
-        {dotColor && (
-          <div className="flex items-center gap-1.5 mt-1">
-            <div className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
-            <span className="text-[10px] text-text-muted capitalize">
-              {status}
-            </span>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ─── Shape wrappers ──────────────────────────────────────────────────────────
-
-function RectangleShape({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <div className={`relative px-5 py-4 min-w-[180px] rounded-xl border border-dashed border-border-default bg-bg-surface transition-all duration-150 ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-function CylinderShape({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <div className={`relative min-w-[180px] transition-all duration-150 ${className}`}>
-      {/* Top ellipse */}
-      <div
-        className="absolute inset-x-0 top-0 h-4 rounded-[50%] bg-bg-elevated border border-dashed border-border-default z-10"
-      />
-      {/* Body */}
-      <div className="relative bg-bg-surface border-x border-dashed border-border-default px-5 pt-6 pb-4 mt-2">
-        {children}
-      </div>
-      {/* Bottom ellipse */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-4 rounded-[50%] bg-bg-surface border border-dashed border-border-default"
-      />
-      <div className="h-2" />
-    </div>
-  );
-}
-
-function DiamondShape({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <div className={`relative transition-all duration-150 ${className}`}>
-      <div
-        className="min-w-[180px] rotate-3 bg-bg-surface border border-dashed border-border-default rounded-xl px-5 py-4"
-      >
-        <div className="-rotate-3">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function HexagonShape({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <div className={`relative transition-all duration-150 ${className}`}>
-      <div className="bg-bg-surface border-l-4 border-l-border-default border border-dashed border-border-default rounded-xl px-5 py-4 min-w-[180px]">
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function ParallelogramShape({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <div
-      className={`relative min-w-[180px] border border-dashed border-border-default bg-bg-surface rounded-xl transition-all duration-150 ${className}`}
-      style={{ transform: "skewX(-4deg)" }}
-    >
-      <div className="px-5 py-4" style={{ transform: "skewX(4deg)" }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function PillShape({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <div className={`relative px-5 py-4 min-w-[180px] rounded-full border border-dashed border-border-default bg-bg-surface transition-all duration-150 ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-// ─── Shape selector ──────────────────────────────────────────────────────────
-
-function ShapeWrapper({ shape, children, className }: {
-  shape: string;
-  children: ReactNode;
-  className: string;
-}) {
-  switch (shape) {
-    case "cylinder":
-      return <CylinderShape className={className}>{children}</CylinderShape>;
-    case "diamond":
-      return <DiamondShape className={className}>{children}</DiamondShape>;
-    case "hexagon":
-      return <HexagonShape className={className}>{children}</HexagonShape>;
-    case "parallelogram":
-      return <ParallelogramShape className={className}>{children}</ParallelogramShape>;
-    case "rounded-pill":
-      return <PillShape className={className}>{children}</PillShape>;
-    default:
-      return <RectangleShape className={className}>{children}</RectangleShape>;
-  }
 }
 
 // ─── Main node component ─────────────────────────────────────────────────────
@@ -278,28 +161,59 @@ function ComponentNodeInner({ data, selected }: NodeProps) {
   const letter = (nodeData.type ?? "?")[0].toUpperCase();
 
   const catalogEntry = CATALOG_BY_TYPE[nodeData.type];
-  const shape = catalogEntry?.shape ?? "rectangle";
   const handles: HandleDef[] = catalogEntry?.handles ?? [];
 
+  const isDb = DB_TYPES.has(nodeData.type);
+  const dotColor = simStatusDot(nodeData.simulationStatus);
+
+  // Selection + simulation classes
   const selectionClass = selected
     ? "!border-solid ring-2 ring-[#8B5CF6]/70 shadow-[0_0_20px_rgba(139,92,246,0.3)] border-[#8B5CF6]/50"
     : "";
-
   const simClass = simStatusRing(nodeData.simulationStatus);
 
-  const wrapperClass = `${selectionClass} ${simClass}`;
+  // Database types get border-2 for double-border effect
+  const borderClass = isDb
+    ? "border-2 border-dashed border-border-default"
+    : "border border-dashed border-border-default";
+
+  // Database cylinder hint via CSS inline style
+  const dbRadiusStyle = isDb
+    ? { borderTopLeftRadius: "50% 8px", borderTopRightRadius: "50% 8px" }
+    : undefined;
 
   return (
-    <ShapeWrapper shape={shape} className={wrapperClass}>
+    <div
+      className={`relative rounded-xl ${borderClass} bg-bg-surface transition-all duration-150 ${tierClasses(nodeData.type)} ${selectionClass} ${simClass}`}
+      style={dbRadiusStyle}
+    >
       {handles.length > 0 ? <SmartHandles handles={handles} /> : <FallbackHandles />}
-      <NodeContent
-        color={color}
-        letter={letter}
-        label={nodeData.label}
-        type={nodeData.type}
-        status={nodeData.simulationStatus}
-      />
-    </ShapeWrapper>
+
+      <div className="flex items-center gap-3">
+        <div
+          className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold text-white shrink-0"
+          style={{ backgroundColor: color }}
+        >
+          {letter}
+        </div>
+        <div className="min-w-0">
+          <div className="text-[14px] font-semibold text-text-primary truncate leading-tight">
+            {nodeData.label}
+          </div>
+          <div className="text-[11px] text-text-muted truncate mt-0.5">
+            {nodeData.type.replace(/_/g, " ")}
+          </div>
+          {dotColor && (
+            <div className="flex items-center gap-1.5 mt-1">
+              <div className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+              <span className="text-[10px] text-text-muted capitalize">
+                {nodeData.simulationStatus}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 

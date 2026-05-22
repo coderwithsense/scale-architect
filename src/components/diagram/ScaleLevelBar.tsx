@@ -9,6 +9,8 @@ interface ScaleLevelBarProps {
   projectTitle: string;
   onSimulate: () => void;
   isSimulating: boolean;
+  onAutoArrange: () => void;
+  onOpenWizard?: () => void;
 }
 
 export default function ScaleLevelBar({
@@ -17,6 +19,8 @@ export default function ScaleLevelBar({
   projectTitle,
   onSimulate,
   isSimulating,
+  onAutoArrange,
+  onOpenWizard,
 }: ScaleLevelBarProps) {
   return (
     <header className="bg-bg-surface border-b border-border-default px-5 py-3 flex items-center gap-5">
@@ -108,6 +112,34 @@ export default function ScaleLevelBar({
           );
         })}
       </nav>
+
+      {/* Guide button */}
+      {onOpenWizard && (
+        <button
+          onClick={onOpenWizard}
+          className="shrink-0 px-3 py-2 rounded-xl text-sm font-medium
+            border border-border-default text-text-secondary
+            hover:bg-bg-hover hover:text-text-primary
+            transition-all duration-150 cursor-pointer
+            flex items-center gap-1.5"
+        >
+          <span className="text-base leading-none">&#10024;</span>
+          Guide
+        </button>
+      )}
+
+      {/* Auto-arrange button */}
+      <button
+        onClick={onAutoArrange}
+        className="shrink-0 px-3 py-2 rounded-xl text-sm font-medium
+          border border-border-default text-text-secondary
+          hover:bg-bg-hover hover:text-text-primary
+          transition-all duration-150 cursor-pointer
+          flex items-center gap-1.5"
+      >
+        <span className="text-base leading-none">&#8862;</span>
+        Arrange
+      </button>
 
       {/* Simulate button */}
       <button

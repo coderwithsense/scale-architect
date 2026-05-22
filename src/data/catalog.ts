@@ -1,5 +1,12 @@
 import type { CatalogItem } from "./types";
 
+// ─── Default handles helper ─────────────────────────────────────────────────
+// Most components: target-top + source-bottom
+const DEFAULT_HANDLES: CatalogItem["handles"] = [
+  { id: "target-top", type: "target", position: "top", label: "in" },
+  { id: "source-bottom", type: "source", position: "bottom", label: "out" },
+];
+
 export const COMPONENT_CATALOG: CatalogItem[] = [
   // ── Client ──────────────────────────────────────────────────────────────────
   {
@@ -7,10 +14,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Client App",
     icon: "Monitor",
     category: "client",
-    shape: "rounded-pill",
-    handles: [
-      { id: "source-bottom", type: "source", position: "bottom", label: "requests out" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Web browser, mobile app, or desktop client.",
     typicalUseCases: "Starting point of every architecture",
     scaleNotes: {},
@@ -22,12 +26,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "API Server",
     icon: "Server",
     category: "infrastructure",
-    shape: "rectangle",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "requests in" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "queries/calls" },
-      { id: "source-right", type: "source", position: "right", label: "to workers" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Handles HTTP requests. Your main application logic.",
     typicalUseCases: "REST/GraphQL endpoints, authentication, request validation",
     scaleNotes: {
@@ -43,11 +42,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Load Balancer",
     icon: "GitFork",
     category: "infrastructure",
-    shape: "diamond",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "traffic in" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "distribute" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Distributes requests across multiple server instances.",
     typicalUseCases: "Required when running 2+ API instances",
     scaleNotes: {
@@ -61,11 +56,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Auth Service",
     icon: "Lock",
     category: "infrastructure",
-    shape: "hexagon",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "auth request" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "token/session" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Dedicated authentication and authorization service.",
     typicalUseCases: "OAuth 2.0, JWT issuance, SSO, session management",
     scaleNotes: {
@@ -80,11 +71,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Container Orchestrator",
     icon: "Box",
     category: "infrastructure",
-    shape: "rectangle",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "deploy" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "manage pods" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Manages containerized workloads and services.",
     typicalUseCases: "Kubernetes, Docker Swarm, ECS — deploy, scale, and heal containers",
     scaleNotes: {
@@ -98,10 +85,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Monitoring",
     icon: "Activity",
     category: "infrastructure",
-    shape: "rounded-pill",
-    handles: [
-      { id: "target-left", type: "target", position: "left", label: "metrics in" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Observability stack for metrics, logs, and traces.",
     typicalUseCases: "Grafana, Datadog, Prometheus, New Relic — alerting and dashboards",
     scaleNotes: {
@@ -118,7 +102,6 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "SQL Database",
     icon: "Database",
     category: "data",
-    shape: "cylinder",
     handles: [
       { id: "target-top", type: "target", position: "top", label: "queries in" },
       { id: "source-right", type: "source", position: "right", label: "replicate" },
@@ -138,7 +121,6 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "NoSQL Database",
     icon: "Layers",
     category: "data",
-    shape: "cylinder",
     handles: [
       { id: "target-top", type: "target", position: "top", label: "queries in" },
       { id: "source-right", type: "source", position: "right", label: "replicate" },
@@ -156,11 +138,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Cache (Redis)",
     icon: "Zap",
     category: "data",
-    shape: "parallelogram",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "lookup" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "miss → DB" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "In-memory store for sub-millisecond reads.",
     typicalUseCases: "Session storage, response caching, rate limiting",
     scaleNotes: {
@@ -175,11 +153,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Object Storage",
     icon: "HardDrive",
     category: "data",
-    shape: "cylinder",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "upload" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "download" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Scalable file storage (S3, R2, GCS).",
     typicalUseCases: "Images, videos, documents, backups",
     scaleNotes: {
@@ -193,10 +167,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Search Engine",
     icon: "Search",
     category: "data",
-    shape: "hexagon",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "index/query" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Full-text search over large datasets.",
     typicalUseCases: "Product search, log aggregation, autocomplete",
     scaleNotes: {
@@ -210,10 +181,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Analytics Database",
     icon: "BarChart",
     category: "data",
-    shape: "cylinder",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "events in" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Columnar database optimized for analytical queries.",
     typicalUseCases: "ClickHouse, TimescaleDB, BigQuery — event tracking, dashboards, reporting",
     scaleNotes: {
@@ -227,10 +195,9 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Read Replica",
     icon: "Copy",
     category: "data",
-    shape: "cylinder",
     handles: [
-      { id: "target-left", type: "target", position: "left", label: "replicate from primary" },
-      { id: "source-top", type: "source", position: "top", label: "read queries" },
+      { id: "target-top", type: "target", position: "top", label: "queries in" },
+      { id: "source-right", type: "source", position: "right", label: "replicate" },
     ],
     description: "Read-only copy of the primary database for scaling reads.",
     typicalUseCases: "Offload read traffic from primary, reporting queries, geographic read locality",
@@ -247,11 +214,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "CDN",
     icon: "Globe",
     category: "networking",
-    shape: "hexagon",
-    handles: [
-      { id: "target-left", type: "target", position: "left", label: "origin" },
-      { id: "source-top", type: "source", position: "top", label: "serve" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Caches static content at edge locations worldwide.",
     typicalUseCases: "Images, videos, JS/CSS, any static content",
     scaleNotes: {
@@ -265,11 +228,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "API Gateway",
     icon: "Shield",
     category: "networking",
-    shape: "hexagon",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "requests in" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "route" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Single entry point. Auth, rate limiting, routing.",
     typicalUseCases: "Microservice routing, API key management",
     scaleNotes: {
@@ -282,11 +241,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "DNS Resolver",
     icon: "AtSign",
     category: "networking",
-    shape: "diamond",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "resolve" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "route to LB/server" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Resolves domain names and routes traffic to the correct server.",
     typicalUseCases: "Route53, Cloudflare DNS — domain resolution, geo-routing, failover",
     scaleNotes: {
@@ -300,11 +255,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Firewall / WAF",
     icon: "ShieldAlert",
     category: "networking",
-    shape: "hexagon",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "incoming" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "filtered" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Web Application Firewall that filters malicious traffic.",
     typicalUseCases: "DDoS protection, SQL injection blocking, bot mitigation",
     scaleNotes: {
@@ -318,11 +269,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Rate Limiter",
     icon: "Timer",
     category: "networking",
-    shape: "parallelogram",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "requests" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "allowed" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Limits request rate to protect downstream services.",
     typicalUseCases: "API rate limiting, abuse prevention, fair usage enforcement",
     scaleNotes: {
@@ -337,11 +284,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Service Mesh",
     icon: "Network",
     category: "networking",
-    shape: "hexagon",
-    handles: [
-      { id: "target-left", type: "target", position: "left", label: "service A" },
-      { id: "source-right", type: "source", position: "right", label: "service B" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Sidecar proxy layer for service-to-service communication.",
     typicalUseCases: "Istio, Linkerd — mTLS, traffic shaping, observability between services",
     scaleNotes: {
@@ -355,11 +298,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Media CDN",
     icon: "Image",
     category: "networking",
-    shape: "hexagon",
-    handles: [
-      { id: "target-left", type: "target", position: "left", label: "from storage" },
-      { id: "source-top", type: "source", position: "top", label: "serve to client" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Dedicated CDN for media and large binary assets.",
     typicalUseCases: "CloudFront, Bunny CDN — video streaming, image optimization, large file delivery",
     scaleNotes: {
@@ -376,7 +315,6 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Job Queue",
     icon: "ListOrdered",
     category: "processing",
-    shape: "parallelogram",
     handles: [
       { id: "target-left", type: "target", position: "left", label: "enqueue" },
       { id: "source-right", type: "source", position: "right", label: "dequeue" },
@@ -395,11 +333,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Background Worker",
     icon: "Cog",
     category: "processing",
-    shape: "rectangle",
-    handles: [
-      { id: "target-left", type: "target", position: "left", label: "consume" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "write results" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Process that consumes jobs from a queue.",
     typicalUseCases: "Video processing, PDF gen, AI inference",
     scaleNotes: {
@@ -413,7 +347,6 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Message Broker",
     icon: "Radio",
     category: "processing",
-    shape: "hexagon",
     handles: [
       { id: "target-left", type: "target", position: "left", label: "publish" },
       { id: "source-right", type: "source", position: "right", label: "subscribe" },
@@ -431,11 +364,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "Notification Service",
     icon: "Bell",
     category: "processing",
-    shape: "rectangle",
-    handles: [
-      { id: "target-left", type: "target", position: "left", label: "trigger" },
-      { id: "source-right", type: "source", position: "right", label: "push/email/sms" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Sends push notifications, emails, and SMS messages.",
     typicalUseCases: "Transactional emails, push alerts, SMS verification, in-app notifications",
     scaleNotes: {
@@ -450,11 +379,7 @@ export const COMPONENT_CATALOG: CatalogItem[] = [
     name: "ML / AI Service",
     icon: "Brain",
     category: "processing",
-    shape: "hexagon",
-    handles: [
-      { id: "target-top", type: "target", position: "top", label: "inference request" },
-      { id: "source-bottom", type: "source", position: "bottom", label: "prediction" },
-    ],
+    handles: DEFAULT_HANDLES,
     description: "Machine learning inference service for predictions and AI features.",
     typicalUseCases: "Recommendation engines, NLP, image recognition, fraud detection",
     scaleNotes: {

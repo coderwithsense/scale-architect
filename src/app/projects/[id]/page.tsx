@@ -26,6 +26,8 @@ import PropertiesPanel from "@/components/diagram/PropertiesPanel";
 import ScaleLevelBar from "@/components/diagram/ScaleLevelBar";
 import ChallengePanel from "@/components/diagram/ChallengePanel";
 import SimulationResults from "@/components/diagram/SimulationResults";
+import CustomEdge from "@/components/diagram/CustomEdge";
+import GuidedWizard from "@/components/diagram/GuidedWizard";
 import { CATALOG_BY_TYPE } from "@/data/catalog";
 import { SCALE_LEVELS } from "@/data/levels";
 import {
@@ -35,11 +37,15 @@ import {
   updateProjectLevel,
 } from "@/lib/store";
 import { runSimulation, type SimulationResult } from "@/lib/simulation";
+import { autoLayout } from "@/lib/auto-layout";
+import { serialize, parse, isDSL } from "@/lib/architecture-dsl";
 import type { Design } from "@/data/types";
 
 const nodeTypes = { component: ComponentNode };
+const edgeTypes = { custom: CustomEdge };
 
-const DEFAULT_EDGE_STYLE = { stroke: "#4f8ff7", strokeWidth: 2 };
+const MUTED_STROKE = "#4a4660";
+const DEFAULT_EDGE_STYLE = { stroke: MUTED_STROKE, strokeWidth: 1.5 };
 const ERROR_EDGE_STYLE = { stroke: "#ef4444", strokeWidth: 3 };
 const WARNING_EDGE_STYLE = { stroke: "#eab308", strokeWidth: 3 };
 const PASS_EDGE_STYLE = { stroke: "#22c55e", strokeWidth: 2 };
@@ -65,6 +71,7 @@ function EditorInner() {
   const [simResultsOpen, setSimResultsOpen] = useState(false);
   const simAnimationRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  const [wizardOpen, setWizardOpen] = useState(false);
   const saveTimeout = useRef<ReturnType<typeof setTimeout>>(null);
 
   // Load project
@@ -88,30 +95,56 @@ function EditorInner() {
     setDesign(d);
     clearSimulation();
 
-    setNodes(
-      d.components.map((c) => ({
-        id: c.id,
-        type: "component",
-        position: { x: c.positionX, y: c.positionY },
-        data: { type: c.type, label: c.label, config: c.config, simulationStatus: "idle" },
-        selected: false,
-      }))
-    );
+    let loadedNodes: Node[] = d.components.map((c) => ({
+      id: c.id,
+      type: "component",
+      position: { x: c.positionX, y: c.positionY },
+      data: { type: c.type, label: c.label, config: c.config, simulationStatus: "idle" },
+      selected: false,
+    }));
 
-    setEdges(
-      d.connections.map((conn) => ({
-        id: conn.id,
-        source: conn.fromComponentId,
-        target: conn.toComponentId,
-        label: conn.label || undefined,
-        type: "smoothstep",
-        animated: conn.style === "async",
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#4f8ff7" },
-        style: DEFAULT_EDGE_STYLE,
-      }))
-    );
+    const loadedEdges: Edge[] = d.connections.map((conn) => ({
+      id: conn.id,
+      source: conn.fromComponentId,
+      target: conn.toComponentId,
+      label: conn.label || undefined,
+      type: "custom",
+      animated: false,
+      data: { async: conn.style === "async" },
+      markerEnd: { type: MarkerType.ArrowClosed, color: MUTED_STROKE, width: 14, height: 14 },
+      style: conn.style === "async"
+        ? { ...DEFAULT_EDGE_STYLE, strokeDasharray: "8 4" }
+        : DEFAULT_EDGE_STYLE,
+    }));
 
+    // Auto-layout if many nodes are stacked at origin (template / clone)
+    if (loadedNodes.length > 1) {
+      const atOrigin = loadedNodes.filter(
+        (n) => n.position.x === 0 && n.position.y === 0
+      ).length;
+      if (atOrigin >= loadedNodes.length * 0.5) {
+        loadedNodes = autoLayout(loadedNodes, loadedEdges);
+        // Persist the computed positions so they stick
+        const updatedDesign: Design = {
+          ...d,
+          components: d.components.map((c) => {
+            const n = loadedNodes.find((ln) => ln.id === c.id);
+            return n ? { ...c, positionX: n.position.x, positionY: n.position.y } : c;
+          }),
+        };
+        saveDesign(updatedDesign);
+        setTimeout(() => reactFlow.fitView({ padding: 0.15, duration: 500 }), 100);
+      }
+    }
+
+    setNodes(loadedNodes);
+    setEdges(loadedEdges);
     setSelectedNodeId(null);
+
+    // Show wizard if canvas is empty (new project at level 1)
+    if (loadedNodes.length === 0 && currentLevel === 1) {
+      setWizardOpen(true);
+    }
   }, [project, currentLevel]);
 
   // Clear simulation state
@@ -132,12 +165,17 @@ function EditorInner() {
       }))
     );
     setEdges((eds) =>
-      eds.map((e) => ({
-        ...e,
-        style: DEFAULT_EDGE_STYLE,
-        animated: false,
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#4f8ff7" },
-      }))
+      eds.map((e) => {
+        const isAsync = (e.data as Record<string, unknown>)?.async === true;
+        return {
+          ...e,
+          style: isAsync
+            ? { ...DEFAULT_EDGE_STYLE, strokeDasharray: "8 4" }
+            : DEFAULT_EDGE_STYLE,
+          animated: false,
+          markerEnd: { type: MarkerType.ArrowClosed, color: MUTED_STROKE, width: 14, height: 14 },
+        };
+      })
     );
   }, []);
 
@@ -356,7 +394,7 @@ function EditorInner() {
           fromComponentId: e.source,
           toComponentId: e.target,
           label: (e.label as string) || "",
-          style: e.animated ? ("async" as const) : ("sync" as const),
+          style: (e.data as Record<string, unknown>)?.async === true ? ("async" as const) : ("sync" as const),
         })),
         challengeResponses: responses ?? design.challengeResponses,
       };
@@ -367,6 +405,18 @@ function EditorInner() {
     },
     [design]
   );
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Auto-arrange (dagre layout)
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  const handleAutoArrange = useCallback(() => {
+    if (nodes.length === 0) return;
+    const arranged = autoLayout(nodes, edges);
+    setNodes(arranged);
+    persistDesign(arranged, edges);
+    setTimeout(() => reactFlow.fitView({ padding: 0.15, duration: 500 }), 50);
+  }, [nodes, edges, persistDesign, reactFlow]);
 
   const onNodesChange: OnNodesChange = useCallback(
     (changes) => {
@@ -397,8 +447,9 @@ function EditorInner() {
           {
             ...connection,
             id: crypto.randomUUID(),
-            type: "smoothstep",
-            markerEnd: { type: MarkerType.ArrowClosed, color: "#4f8ff7" },
+            type: "custom",
+            data: { async: false },
+            markerEnd: { type: MarkerType.ArrowClosed, color: MUTED_STROKE, width: 14, height: 14 },
             style: DEFAULT_EDGE_STYLE,
           },
           eds
@@ -519,6 +570,175 @@ function EditorInner() {
     [edges, persistDesign]
   );
 
+  // Existing component types on canvas (for wizard)
+  const existingTypes = useMemo(
+    () => nodes.map((n) => (n.data as Record<string, unknown>).type as string),
+    [nodes]
+  );
+
+  // Guided wizard handler
+  const handleWizardAdd = useCallback(
+    (types: string[], connections: Array<{ from: string; to: string; label?: string }>) => {
+      // Create nodes for each type
+      const newNodes: Node[] = [];
+      const typeToNodeId = new Map<string, string>();
+
+      for (const type of types) {
+        // Skip if already on canvas
+        if (existingTypes.includes(type)) {
+          const existing = nodes.find(
+            (n) => (n.data as Record<string, unknown>).type === type
+          );
+          if (existing) typeToNodeId.set(type, existing.id);
+          continue;
+        }
+
+        const catalog = CATALOG_BY_TYPE[type];
+        if (!catalog) continue;
+
+        const id = crypto.randomUUID();
+        typeToNodeId.set(type, id);
+        newNodes.push({
+          id,
+          type: "component",
+          position: { x: 0, y: 0 }, // will be auto-laid out
+          data: {
+            type,
+            label: catalog.name,
+            config: { instances: 1 },
+            simulationStatus: "idle",
+          },
+        });
+      }
+
+      // Create edges for connections
+      const newEdges: Edge[] = [];
+      for (const conn of connections) {
+        const sourceId = typeToNodeId.get(conn.from);
+        const targetId = typeToNodeId.get(conn.to);
+        if (!sourceId || !targetId) continue;
+
+        // Skip if edge already exists
+        const exists = edges.some(
+          (e) => e.source === sourceId && e.target === targetId
+        );
+        if (exists) continue;
+
+        newEdges.push({
+          id: crypto.randomUUID(),
+          source: sourceId,
+          target: targetId,
+          label: conn.label || undefined,
+          type: "custom",
+          data: { async: false },
+          markerEnd: { type: MarkerType.ArrowClosed, color: MUTED_STROKE, width: 14, height: 14 },
+          style: DEFAULT_EDGE_STYLE,
+        });
+      }
+
+      const allNodes = [...nodes, ...newNodes];
+      const allEdges = [...edges, ...newEdges];
+
+      // Auto-layout everything
+      const arranged = autoLayout(allNodes, allEdges);
+      setNodes(arranged);
+      setEdges(allEdges);
+      persistDesign(arranged, allEdges);
+      setTimeout(() => reactFlow.fitView({ padding: 0.15, duration: 500 }), 100);
+    },
+    [nodes, edges, existingTypes, persistDesign, reactFlow]
+  );
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Ctrl+C / Ctrl+V — copy/paste architecture as DSL text
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  useEffect(() => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
+      // Don't intercept if user is typing in an input/textarea
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      // Ctrl+C / Cmd+C — Copy architecture to clipboard
+      if ((e.ctrlKey || e.metaKey) && e.key === "c" && design) {
+        e.preventDefault();
+        const dsl = serialize(
+          design.components,
+          design.connections,
+          project?.title,
+          currentLevel
+        );
+        await navigator.clipboard.writeText(dsl);
+
+        // Brief visual feedback — could enhance with a toast later
+        console.log("[Scale Architect] Architecture copied to clipboard");
+      }
+
+      // Ctrl+V / Cmd+V — Paste architecture from clipboard
+      if ((e.ctrlKey || e.metaKey) && e.key === "v") {
+        e.preventDefault();
+        try {
+          const text = await navigator.clipboard.readText();
+          if (!isDSL(text)) return;
+
+          const parsed = parse(text);
+          if (!parsed) return;
+
+          // Convert parsed components to React Flow nodes
+          const newNodes: Node[] = parsed.components.map((c) => ({
+            id: c.id,
+            type: "component",
+            position: { x: 0, y: 0 },
+            data: {
+              type: c.type,
+              label: c.label,
+              config: c.config,
+              simulationStatus: "idle",
+            },
+          }));
+
+          const newEdges: Edge[] = parsed.connections.map((conn) => ({
+            id: conn.id,
+            source: conn.fromComponentId,
+            target: conn.toComponentId,
+            label: conn.label || undefined,
+            type: "custom",
+            data: { async: conn.style === "async" },
+            markerEnd: {
+              type: MarkerType.ArrowClosed,
+              color: MUTED_STROKE,
+              width: 14,
+              height: 14,
+            },
+            style:
+              conn.style === "async"
+                ? { ...DEFAULT_EDGE_STYLE, strokeDasharray: "8 4" }
+                : DEFAULT_EDGE_STYLE,
+          }));
+
+          // Auto-layout and set
+          const arranged = autoLayout(newNodes, newEdges);
+          setNodes(arranged);
+          setEdges(newEdges);
+          persistDesign(arranged, newEdges);
+          setTimeout(
+            () => reactFlow.fitView({ padding: 0.15, duration: 500 }),
+            100
+          );
+
+          console.log(
+            `[Scale Architect] Pasted ${parsed.components.length} components, ${parsed.connections.length} connections`
+          );
+        } catch {
+          // Clipboard read failed (permission denied, etc.) — silently ignore
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [design, project, currentLevel, persistDesign, reactFlow]);
+
   // Level change
   const handleLevelChange = useCallback(
     (level: number) => {
@@ -557,6 +777,8 @@ function EditorInner() {
         projectTitle={project.title}
         onSimulate={handleSimulate}
         isSimulating={isSimulating}
+        onAutoArrange={handleAutoArrange}
+        onOpenWizard={() => setWizardOpen(true)}
       />
 
       {/* Main content: palette | canvas | properties */}
@@ -578,11 +800,12 @@ function EditorInner() {
               onNodeClick={onNodeClick}
               onPaneClick={onPaneClick}
               nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
               fitView
               proOptions={{ hideAttribution: true }}
               defaultEdgeOptions={{
-                type: "smoothstep",
-                markerEnd: { type: MarkerType.ArrowClosed, color: "#4f8ff7" },
+                type: "custom",
+                markerEnd: { type: MarkerType.ArrowClosed, color: MUTED_STROKE, width: 14, height: 14 },
                 style: DEFAULT_EDGE_STYLE,
               }}
               colorMode="dark"
@@ -614,6 +837,14 @@ function EditorInner() {
           />
         )}
       </div>
+
+      {/* Guided Wizard */}
+      <GuidedWizard
+        isOpen={wizardOpen}
+        onClose={() => setWizardOpen(false)}
+        onAddComponents={handleWizardAdd}
+        existingTypes={existingTypes}
+      />
 
       {/* Simulation Results overlay */}
       <SimulationResults

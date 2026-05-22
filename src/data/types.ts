@@ -80,7 +80,6 @@ export interface CatalogItem {
   name: string;
   icon: string;
   category: "infrastructure" | "data" | "networking" | "processing" | "client";
-  shape: "rectangle" | "cylinder" | "diamond" | "hexagon" | "parallelogram" | "rounded-pill";
   handles: HandleDef[];
   description: string;
   typicalUseCases: string;
