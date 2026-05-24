@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import toast from "react-hot-toast";
 import { createProject } from "@/lib/store";
 
 const CATEGORIES = [
@@ -24,7 +25,10 @@ export default function NewProjectPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      toast.error("Title is required");
+      return;
+    }
     setSubmitting(true);
 
     const project = createProject({
@@ -33,6 +37,7 @@ export default function NewProjectPage() {
       category,
     });
 
+    toast.success("Project created!");
     router.push(`/projects/${project.id}`);
   }
 

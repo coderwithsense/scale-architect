@@ -20,6 +20,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
+import toast from "react-hot-toast";
 import ComponentNode from "@/components/diagram/ComponentNode";
 import ComponentPalette from "@/components/diagram/ComponentPalette";
 import PropertiesPanel from "@/components/diagram/PropertiesPanel";
@@ -330,6 +331,11 @@ function EditorInner() {
       setIsSimulating(false);
       setSimResult(result);
       setSimResultsOpen(true);
+      if (result.score >= 70) {
+        toast.success(`Simulation complete — Score: ${result.score}/100`);
+      } else {
+        toast.error(`Simulation complete — Score: ${result.score}/100`);
+      }
     }, finalDelay);
     timers.push(tFinal);
 
@@ -416,6 +422,7 @@ function EditorInner() {
     setNodes(arranged);
     persistDesign(arranged, edges);
     setTimeout(() => reactFlow.fitView({ padding: 0.15, duration: 500 }), 50);
+    toast.success("Layout arranged");
   }, [nodes, edges, persistDesign, reactFlow]);
 
   const onNodesChange: OnNodesChange = useCallback(
@@ -669,9 +676,7 @@ function EditorInner() {
           currentLevel
         );
         await navigator.clipboard.writeText(dsl);
-
-        // Brief visual feedback — could enhance with a toast later
-        console.log("[Scale Architect] Architecture copied to clipboard");
+        toast.success("Architecture copied to clipboard");
       }
 
       // Ctrl+V / Cmd+V — Paste architecture from clipboard
@@ -726,11 +731,9 @@ function EditorInner() {
             100
           );
 
-          console.log(
-            `[Scale Architect] Pasted ${parsed.components.length} components, ${parsed.connections.length} connections`
-          );
+          toast.success(`Pasted ${parsed.components.length} components`);
         } catch {
-          // Clipboard read failed (permission denied, etc.) — silently ignore
+          toast.error("Clipboard doesn't contain a valid architecture");
         }
       }
     };

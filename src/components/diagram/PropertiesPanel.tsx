@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { CATALOG_BY_TYPE } from "@/data/catalog";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 
 interface ComponentData {
   id: string;
@@ -30,6 +32,7 @@ export default function PropertiesPanel({
   const [instances, setInstances] = useState(1);
   const [provider, setProvider] = useState("");
   const [notes, setNotes] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   // Sync local state when selected component changes
   useEffect(() => {
@@ -65,6 +68,7 @@ export default function PropertiesPanel({
       label,
       config: { instances, provider, notes },
     });
+    toast.success("Changes saved");
   };
 
   return (
@@ -189,7 +193,7 @@ export default function PropertiesPanel({
           Save Changes
         </button>
         <button
-          onClick={() => onDelete(component.id)}
+          onClick={() => setDeleteOpen(true)}
           className="w-full py-2 text-sm font-medium
                      text-text-muted hover:text-red-400
                      transition-colors cursor-pointer"
@@ -197,6 +201,20 @@ export default function PropertiesPanel({
           Delete Component
         </button>
       </div>
+
+      <ConfirmModal
+        isOpen={deleteOpen}
+        onConfirm={() => {
+          onDelete(component.id);
+          setDeleteOpen(false);
+          toast.success("Component removed");
+        }}
+        onCancel={() => setDeleteOpen(false)}
+        title="Delete Component"
+        description="Remove this component and all its connections?"
+        confirmText="Delete"
+        variant="danger"
+      />
     </aside>
   );
 }

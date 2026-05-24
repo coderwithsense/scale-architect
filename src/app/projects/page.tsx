@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import toast from "react-hot-toast";
 import { getProjects, deleteProject } from "@/lib/store";
 import type { Project } from "@/data/types";
 import { SCALE_LEVELS } from "@/data/levels";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 
 const CATEGORY_COLORS: Record<string, string> = {
   messaging: "bg-blue-500/10 text-blue-400",
@@ -43,6 +45,7 @@ function levelLabel(level: number) {
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
   useEffect(() => {
     setProjects(getProjects());
@@ -50,9 +53,15 @@ export default function ProjectsPage() {
   }, []);
 
   function handleDelete(id: string) {
-    if (!confirm("Delete this project? This cannot be undone.")) return;
-    deleteProject(id);
+    setDeleteTarget(id);
+  }
+
+  function confirmDelete() {
+    if (!deleteTarget) return;
+    deleteProject(deleteTarget);
     setProjects(getProjects());
+    setDeleteTarget(null);
+    toast.success("Project deleted");
   }
 
   if (!loaded) return null;
@@ -189,6 +198,16 @@ export default function ProjectsPage() {
           ))}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={deleteTarget !== null}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+        title="Delete Project"
+        description="This will permanently delete this project and all its designs."
+        confirmText="Delete"
+        variant="danger"
+      />
     </main>
   );
 }

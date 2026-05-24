@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
+import toast from "react-hot-toast";
 import { CATALOG_BY_TYPE } from "@/data/catalog";
 
 /* ─── Types ────────────────────────────────────────────────────────────────── */
@@ -338,6 +339,7 @@ export default function GuidedWizard({
     const connections = buildConnections(allTypesSet);
     onAddComponents(allTypes, connections);
     onClose();
+    toast.success(`Added ${allTypes.length} components to your architecture`);
   }, [selections, onAddComponents, onClose]);
 
   const handleNext = () => {

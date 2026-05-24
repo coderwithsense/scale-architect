@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { ARCHITECTURE_TEMPLATES, type ArchitectureTemplate } from "@/data/templates";
 import { createProject, getDesign, saveDesign } from "@/lib/store";
 import { SCALE_LEVELS } from "@/data/levels";
@@ -271,6 +272,7 @@ export default function TemplatesPage() {
       });
     }
 
+    toast.success(`"${selected.name}" cloned to your projects`);
     router.push(`/projects/${project.id}`);
   }
 
